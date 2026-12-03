@@ -1,0 +1,285 @@
+{
+  "id": "marble",
+  "name": "大理石",
+  "role": "catalog",
+  "note": "白底釉。石英、白堊和二氧化鈦拉高白度，鐵和銅只做淡脈。",
+  "parts": {
+    "nepheline_syenite": 30,
+    "silica": 28,
+    "whiting": 16,
+    "ep_kaolin": 12,
+    "frit_3134": 6,
+    "spodumene": 0,
+    "soda_ash": 2,
+    "rutile": 0.2,
+    "titanium_dioxide": 5,
+    "red_iron_oxide": 0.3,
+    "copper_carbonate": 0.5
+  },
+  "analysis": {
+    "total_parts": 100.0,
+    "rows": [
+      {
+        "material_id": "nepheline_syenite",
+        "name": "Nepheline Syenite",
+        "name_zh": "霞石正長岩",
+        "parts": 30,
+        "percent": {
+          "SiO2": 18.209,
+          "Al2O3": 6.9913,
+          "B2O3": 0.0,
+          "Li2O": 0.0,
+          "Na2O": 2.9369,
+          "K2O": 1.3825,
+          "MgO": 0.0287,
+          "CaO": 0.2077,
+          "P2O5": 0.0,
+          "TiO2": 0.0,
+          "Fe2O3": 0.0287,
+          "CuO": 0.0,
+          "LOI": 0.2077
+        }
+      },
+      {
+        "material_id": "silica",
+        "name": "Silica",
+        "name_zh": "石英",
+        "parts": 28,
+        "percent": {
+          "SiO2": 28.0098,
+          "Al2O3": 0.0,
+          "B2O3": 0.0,
+          "Li2O": 0.0,
+          "Na2O": 0.0,
+          "K2O": 0.0,
+          "MgO": 0.0,
+          "CaO": 0.0,
+          "P2O5": 0.0,
+          "TiO2": 0.0,
+          "Fe2O3": 0.0,
+          "CuO": 0.0,
+          "LOI": 0.0
+        }
+      },
+      {
+        "material_id": "whiting",
+        "name": "Whiting",
+        "name_zh": "白堊",
+        "parts": 16,
+        "percent": {
+          "SiO2": 0.0,
+          "Al2O3": 0.0,
+          "B2O3": 0.0,
+          "Li2O": 0.0,
+          "Na2O": 0.0,
+          "K2O": 0.0,
+          "MgO": 0.0,
+          "CaO": 8.9686,
+          "P2O5": 0.0,
+          "TiO2": 0.0,
+          "Fe2O3": 0.0,
+          "CuO": 0.0,
+          "LOI": 7.0285
+        }
+      },
+      {
+        "material_id": "ep_kaolin",
+        "name": "EP Kaolin",
+        "name_zh": "EP 高嶺土",
+        "parts": 12,
+        "percent": {
+          "SiO2": 5.4896,
+          "Al2O3": 4.4788,
+          "B2O3": 0.0,
+          "Li2O": 0.0,
+          "Na2O": 0.014,
+          "K2O": 0.0421,
+          "MgO": 0.014,
+          "CaO": 0.0281,
+          "P2O5": 0.0281,
+          "TiO2": 0.0421,
+          "Fe2O3": 0.0983,
+          "CuO": 0.0,
+          "LOI": 1.7831
+        }
+      },
+      {
+        "material_id": "frit_3134",
+        "name": "Ferro Frit 3134",
+        "name_zh": "熔塊 3134",
+        "parts": 6,
+        "percent": {
+          "SiO2": 2.73,
+          "Al2O3": 0.117,
+          "B2O3": 1.365,
+          "Li2O": 0.0,
+          "Na2O": 0.6084,
+          "K2O": 0.0,
+          "MgO": 0.0,
+          "CaO": 1.17,
+          "P2O5": 0.0,
+          "TiO2": 0.0,
+          "Fe2O3": 0.0,
+          "CuO": 0.0,
+          "LOI": 0.0
+        }
+      },
+      {
+        "material_id": "spodumene",
+        "name": "Spodumene",
+        "name_zh": "鋰輝石",
+        "parts": 0,
+        "percent": {
+          "SiO2": 0.0,
+          "Al2O3": 0.0,
+          "B2O3": 0.0,
+          "Li2O": 0.0,
+          "Na2O": 0.0,
+          "K2O": 0.0,
+          "MgO": 0.0,
+          "CaO": 0.0,
+          "P2O5": 0.0,
+          "TiO2": 0.0,
+          "Fe2O3": 0.0,
+          "CuO": 0.0,
+          "LOI": 0.0
+        }
+      },
+      {
+        "material_id": "soda_ash",
+        "name": "Soda Ash",
+        "name_zh": "純鹼",
+        "parts": 2,
+        "percent": {
+          "SiO2": 0.0,
+          "Al2O3": 0.0,
+          "B2O3": 0.0,
+          "Li2O": 0.0,
+          "Na2O": 0.9992,
+          "K2O": 0.0,
+          "MgO": 0.0,
+          "CaO": 0.0,
+          "P2O5": 0.0,
+          "TiO2": 0.0,
+          "Fe2O3": 0.0,
+          "CuO": 0.0,
+          "LOI": 0.9992
+        }
+      },
+      {
+        "material_id": "rutile",
+        "name": "Rutile",
+        "name_zh": "金紅石",
+        "parts": 0.2,
+        "percent": {
+          "SiO2": 0.0,
+          "Al2O3": 0.0,
+          "B2O3": 0.0,
+          "Li2O": 0.0,
+          "Na2O": 0.0,
+          "K2O": 0.0,
+          "MgO": 0.0,
+          "CaO": 0.0,
+          "P2O5": 0.0,
+          "TiO2": 0.1802,
+          "Fe2O3": 0.0195,
+          "CuO": 0.0,
+          "LOI": 0.0
+        }
+      },
+      {
+        "material_id": "titanium_dioxide",
+        "name": "Titanium Dioxide",
+        "name_zh": "二氧化鈦",
+        "parts": 5,
+        "percent": {
+          "SiO2": 0.0,
+          "Al2O3": 0.0,
+          "B2O3": 0.0,
+          "Li2O": 0.0,
+          "Na2O": 0.0,
+          "K2O": 0.0,
+          "MgO": 0.0,
+          "CaO": 0.0,
+          "P2O5": 0.0,
+          "TiO2": 4.992,
+          "Fe2O3": 0.0,
+          "CuO": 0.0,
+          "LOI": 0.0
+        }
+      },
+      {
+        "material_id": "red_iron_oxide",
+        "name": "Red Iron Oxide",
+        "name_zh": "氧化鐵紅",
+        "parts": 0.3,
+        "percent": {
+          "SiO2": 0.0,
+          "Al2O3": 0.0,
+          "B2O3": 0.0,
+          "Li2O": 0.0,
+          "Na2O": 0.0,
+          "K2O": 0.0,
+          "MgO": 0.0,
+          "CaO": 0.0,
+          "P2O5": 0.0,
+          "TiO2": 0.0,
+          "Fe2O3": 0.3,
+          "CuO": 0.0,
+          "LOI": 0.0
+        }
+      },
+      {
+        "material_id": "copper_carbonate",
+        "name": "Copper Carbonate",
+        "name_zh": "碳酸銅",
+        "parts": 0.5,
+        "percent": {
+          "SiO2": 0.0,
+          "Al2O3": 0.0,
+          "B2O3": 0.0,
+          "Li2O": 0.0,
+          "Na2O": 0.0,
+          "K2O": 0.0,
+          "MgO": 0.0,
+          "CaO": 0.0,
+          "P2O5": 0.0,
+          "TiO2": 0.0,
+          "Fe2O3": 0.0,
+          "CuO": 0.3218,
+          "LOI": 0.1755
+        }
+      }
+    ],
+    "totals_percent": {
+      "SiO2": 54.4385,
+      "Al2O3": 11.5871,
+      "B2O3": 1.365,
+      "Li2O": 0.0,
+      "Na2O": 4.5586,
+      "K2O": 1.4246,
+      "MgO": 0.0427,
+      "CaO": 10.3744,
+      "P2O5": 0.0281,
+      "TiO2": 5.2143,
+      "Fe2O3": 0.4464,
+      "CuO": 0.3218,
+      "LOI": 10.194
+    },
+    "fired_percent": {
+      "SiO2": 60.6209,
+      "Al2O3": 12.903,
+      "B2O3": 1.52,
+      "Li2O": 0.0,
+      "Na2O": 5.0763,
+      "K2O": 1.5864,
+      "MgO": 0.0475,
+      "CaO": 11.5526,
+      "P2O5": 0.0313,
+      "TiO2": 5.8065,
+      "Fe2O3": 0.4971,
+      "CuO": 0.3583
+    }
+  },
+  "folder": "data/marble"
+}

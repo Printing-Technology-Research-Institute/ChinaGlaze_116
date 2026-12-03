@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>石紋對樣</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/app.css?v=29" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="mast">
+        <div class="mast-row">
+          <h1>石紋對樣</h1>
+          <button id="open-settings" type="button">設定</button>
+        </div>
+        <p class="lede">上傳表面，比對前三種，點名次看配方。</p>
+        <ul class="catalog" id="catalog" aria-label="樣本庫"></ul>
+      </header>
+      <div class="tabs" role="tablist">
+        <button id="tab-match" type="button" role="tab" aria-selected="true" aria-controls="page-match">對樣</button>
+        <button id="tab-expand" type="button" role="tab" aria-selected="false" aria-controls="page-expand">擴圖</button>
+        <button id="tab-generate" type="button" role="tab" aria-selected="false" aria-controls="page-generate">生成石紋</button>
+        <button id="tab-similar" type="button" role="tab" aria-selected="false" aria-controls="page-similar">相似圖紋生成</button>
+      </div>
+
+      <main class="layout" id="page-match">
+        <section class="panel upload-panel" aria-labelledby="upload-title">
+          <div class="panel-head">
+            <h2 id="upload-title">這塊表面</h2>
+          </div>
+          <form id="search-form">
+            <label class="drop" id="drop">
+              <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/bmp" />
+              <span class="drop-empty" id="drop-empty">
+                <strong>拖入或點選照片</strong>
+              </span>
+              <img id="preview" alt="準備對樣的石材表面" hidden />
+            </label>
+            <p id="preview-pixels" class="pixels" hidden></p>
+            <button class="primary" id="submit" type="submit" disabled>開始對樣</button>
+            <p class="status" id="status" role="status"></p>
+          </form>
+        </section>
+
+        <section class="panel ranks" aria-labelledby="rank-title">
+          <div class="panel-head">
+            <h2 id="rank-title">前三名</h2>
+            <p id="rank-note"></p>
+          </div>
+          <div id="verdict" class="verdict" hidden></div>
+          <ol id="results"></ol>
+        </section>
+      </main>
+
+      <main class="layout" id="page-expand" hidden>
+        <section class="panel upload-panel" aria-labelledby="expand-title">
+          <div class="panel-head">
+            <h2 id="expand-title">擴圖</h2>
+          </div>
+          <form id="expand-form">
+            <label class="drop" id="expand-drop">
+              <input id="expand-file" type="file" accept="image/jpeg,image/png,image/webp,image/bmp" />
+              <span class="drop-empty" id="expand-empty">
+                <strong>拖入或點選石紋</strong>
+              </span>
+              <span id="expand-pad-frame" class="pad-frame" hidden>
+                <img id="expand-preview" alt="準備擴圖的石紋" hidden />
+              </span>
+            </label>
+            <p id="expand-pixels" class="pixels" hidden></p>
+            <div class="calc-grid expand-fields">
+              <label class="calc-field">左右<input id="pad-x" type="number" min="0" step="1" value="200" aria-label="左右像素" /><span class="field-unit">px</span></label>
+              <label class="calc-field">上下<input id="pad-y" type="number" min="0" step="1" value="200" aria-label="上下像素" /><span class="field-unit">px</span></label>
+              <label class="calc-field">張數<input id="expand-count" type="number" min="1" max="8" step="1" value="1" aria-label="一次生成張數" /></label>
+            </div>
+            <button class="primary" id="expand-submit" type="submit">開始擴圖</button>
+            <p class="status" id="expand-status" role="status"></p>
+          </form>
+        </section>
+        <section class="panel ranks" aria-labelledby="expand-rank-title">
+          <div class="panel-head">
+            <h2 id="expand-rank-title">擴圖結果</h2>
+          </div>
+          <ol id="expand-results" class="expand-results"></ol>
+        </section>
+      </main>
+
+      <main class="layout" id="page-generate" hidden>
+        <section class="panel upload-panel" aria-labelledby="generate-title">
+          <div class="panel-head">
+            <h2 id="generate-title">石紋特徵</h2>
+          </div>
+          <form id="generate-form">
+            <fieldset class="choice-group" data-gen-group="material">
+              <legend>材質</legend>
+              <div class="choice-row">
+                <button class="choice" type="button" data-value="marble" aria-pressed="true">大理石</button>
+                <button class="choice" type="button" data-value="agate" aria-pressed="false">瑪瑙</button>
+                <button class="choice" type="button" data-value="slate" aria-pressed="false">頁岩</button>
+              </div>
+            </fieldset>
+            <fieldset class="choice-group" data-gen-group="color" data-multi="true">
+              <legend>顏色</legend>
+              <div class="choice-row">
+                <button class="choice" type="button" data-value="black" aria-pressed="false">黑</button>
+                <button class="choice" type="button" data-value="white" aria-pressed="false">白</button>
+                <button class="choice" type="button" data-value="gray" aria-pressed="false">灰</button>
+                <button class="choice" type="button" data-value="red" aria-pressed="false">紅</button>
+                <button class="choice" type="button" data-value="blue" aria-pressed="false">藍</button>
+                <button class="choice" type="button" data-value="yellow" aria-pressed="false">黃</button>
+                <button class="choice" type="button" data-value="brown" aria-pressed="false">咖啡</button>
+              </div>
+            </fieldset>
+            <fieldset class="choice-group" data-gen-group="complexity">
+              <legend>紋路密度</legend>
+              <div class="choice-row">
+                <button class="choice" type="button" data-value="low" aria-pressed="false">低</button>
+                <button class="choice" type="button" data-value="medium" aria-pressed="true">中</button>
+                <button class="choice" type="button" data-value="high" aria-pressed="false">高</button>
+              </div>
+            </fieldset>
+            <fieldset class="choice-group" data-gen-group="distribution">
+              <legend>紋理複雜度</legend>
+              <div class="choice-row">
+                <button class="choice" type="button" data-value="even" aria-pressed="true">均勻分佈</button>
+                <button class="choice" type="button" data-value="clustered" aria-pressed="false">局部集中</button>
+                <button class="choice" type="button" data-value="random" aria-pressed="false">隨機分佈</button>
+              </div>
+            </fieldset>
+            <fieldset class="choice-group" data-gen-group="model">
+              <legend>模型</legend>
+              <div class="choice-row">
+                <button class="choice" type="button" data-value="4b" aria-pressed="true">Flux2 4B</button>
+                <button class="choice" type="button" data-value="9b" aria-pressed="false">Flux2 9B</button>
+              </div>
+            </fieldset>
+            <div class="calc-grid expand-fields generate-size">
+              <label class="calc-field">寬<input id="generate-width" type="number" min="64" max="2048" step="16" value="1024" aria-label="寬度" /></label>
+              <label class="calc-field">高<input id="generate-height" type="number" min="64" max="2048" step="16" value="1024" aria-label="高度" /></label>
+              <label class="calc-field">張數<input id="generate-count" type="number" min="1" max="8" step="1" value="1" aria-label="一次生成張數" /></label>
+            </div>
+            <button class="primary" id="generate-submit" type="submit">開始生成</button>
+            <p class="status" id="generate-status" role="status"></p>
+          </form>
+        </section>
+        <section class="panel ranks" aria-labelledby="generate-result-title">
+          <div class="panel-head">
+            <h2 id="generate-result-title">生成結果</h2>
+            <button id="copy-prompt" type="button">複製提示詞</button>
+          </div>
+          <pre id="generate-prompt" class="prompt-box"></pre>
+          <ol id="generate-results" class="expand-results"></ol>
+        </section>
+      </main>
+
+      <main class="layout" id="page-similar" hidden>
+        <section class="panel upload-panel" aria-labelledby="similar-title">
+          <div class="panel-head">
+            <h2 id="similar-title">參考石紋</h2>
+            <p>畫一張同紋路家族的新圖。</p>
+          </div>
+          <form id="similar-form">
+            <label class="drop" id="similar-drop">
+              <input id="similar-file" type="file" accept="image/jpeg,image/png,image/webp,image/bmp" />
+              <span class="drop-empty" id="similar-empty">
+                <strong>拖入或點選石紋</strong>
+              </span>
+              <img id="similar-preview" alt="參考石紋" hidden />
+            </label>
+            <p id="similar-pixels" class="pixels" hidden></p>
+            <fieldset class="choice-group">
+              <legend>圖片</legend>
+              <div class="choice-row">
+                <button class="choice" id="similar-image-toggle" type="button" aria-pressed="true">生成圖片</button>
+              </div>
+            </fieldset>
+            <fieldset class="choice-group" id="similar-model-group" data-sim-group="model">
+              <legend>模型</legend>
+              <div class="choice-row">
+                <button class="choice" type="button" data-value="4b" aria-pressed="true">Flux2 4B</button>
+                <button class="choice" type="button" data-value="9b" aria-pressed="false">Flux2 9B</button>
+              </div>
+            </fieldset>
+            <div class="calc-grid expand-fields generate-size" id="similar-size-group">
+              <label class="calc-field">寬<input id="similar-width" type="number" min="64" max="2048" step="16" value="1024" aria-label="相似圖寬度" /></label>
+              <label class="calc-field">高<input id="similar-height" type="number" min="64" max="2048" step="16" value="1024" aria-label="相似圖高度" /></label>
+              <label class="calc-field">張數<input id="similar-count" type="number" min="1" max="8" step="1" value="1" aria-label="相似圖張數" /></label>
+            </div>
+            <button class="primary" id="similar-submit" type="submit">開始生成</button>
+            <p class="status" id="similar-status" role="status"></p>
+          </form>
+        </section>
+        <section class="panel ranks" aria-labelledby="similar-result-title">
+          <div class="panel-head">
+            <h2 id="similar-result-title">生成結果</h2>
+            <button id="copy-similar-prompt" type="button">複製提示詞</button>
+          </div>
+          <pre id="similar-prompt" class="prompt-box">這裡會顯示 QwenVL 看完圖後寫出的提示詞。</pre>
+          <ol id="similar-results" class="expand-results"></ol>
+        </section>
+      </main>
+
+      <p class="method">相似度取該石種最接近的一張樣本。</p>
+    </div>
+    <dialog id="recipe-dialog" class="recipe-dialog" aria-labelledby="recipe-title">
+      <div class="recipe-toolbar">
+        <p id="recipe-title" class="recipe-kicker">釉料配方</p>
+        <form method="dialog">
+          <button class="dialog-close" type="submit">關閉</button>
+        </form>
+      </div>
+      <div id="recipe-body" class="recipe-body"></div>
+    </dialog>
+    <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+      <div class="recipe-toolbar">
+        <p id="settings-title" class="recipe-kicker">ComfyUI</p>
+        <form method="dialog">
+          <button class="dialog-close" type="submit">關閉</button>
+        </form>
+      </div>
+      <label class="calc-field settings-url">API 網址
+        <input id="comfy-url" type="url" placeholder="http://127.0.0.1:8188" />
+      </label>
+      <div class="settings-actions">
+        <button id="comfy-test" type="button">測試</button>
+        <button id="comfy-save" type="button">儲存</button>
+      </div>
+      <p id="comfy-status" class="status" role="status"></p>
+    </dialog>
+    <script src="/static/app.js?v=29"></script>
+  </body>
+</html>

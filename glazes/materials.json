@@ -1,0 +1,118 @@
+{
+  "materials": [
+    {
+      "id": "nepheline_syenite",
+      "name": "Nepheline Syenite",
+      "name_zh": "霞石正長岩",
+      "composition": {
+        "SiO2": 0.606967,
+        "Al2O3": 0.233045,
+        "Na2O": 0.097898,
+        "K2O": 0.046084,
+        "MgO": 0.000955,
+        "CaO": 0.006924,
+        "Fe2O3": 0.000955,
+        "LOI": 0.006924
+      }
+    },
+    {
+      "id": "silica",
+      "name": "Silica",
+      "name_zh": "石英",
+      "composition": {
+        "SiO2": 1.00035
+      }
+    },
+    {
+      "id": "whiting",
+      "name": "Whiting",
+      "name_zh": "白堊",
+      "composition": {
+        "CaO": 0.560536,
+        "LOI": 0.439282
+      }
+    },
+    {
+      "id": "ep_kaolin",
+      "name": "EP Kaolin",
+      "name_zh": "EP 高嶺土",
+      "composition": {
+        "SiO2": 0.45747,
+        "Al2O3": 0.37323,
+        "Na2O": 0.00117,
+        "K2O": 0.00351,
+        "MgO": 0.00117,
+        "CaO": 0.00234,
+        "P2O5": 0.00234,
+        "TiO2": 0.00351,
+        "Fe2O3": 0.00819,
+        "LOI": 0.14859
+      }
+    },
+    {
+      "id": "frit_3134",
+      "name": "Ferro Frit 3134",
+      "name_zh": "熔塊 3134",
+      "composition": {
+        "SiO2": 0.455,
+        "Al2O3": 0.0195,
+        "B2O3": 0.2275,
+        "Na2O": 0.1014,
+        "CaO": 0.195
+      }
+    },
+    {
+      "id": "spodumene",
+      "name": "Spodumene",
+      "name_zh": "鋰輝石",
+      "composition": {
+        "SiO2": 0.6461,
+        "Al2O3": 0.2743,
+        "Li2O": 0.0806
+      }
+    },
+    {
+      "id": "soda_ash",
+      "name": "Soda Ash",
+      "name_zh": "純鹼",
+      "composition": {
+        "Na2O": 0.49959,
+        "LOI": 0.49959
+      }
+    },
+    {
+      "id": "rutile",
+      "name": "Rutile",
+      "name_zh": "金紅石",
+      "composition": {
+        "TiO2": 0.9009,
+        "Fe2O3": 0.0975
+      }
+    },
+    {
+      "id": "titanium_dioxide",
+      "name": "Titanium Dioxide",
+      "name_zh": "二氧化鈦",
+      "composition": {
+        "TiO2": 0.9984
+      }
+    },
+    {
+      "id": "copper_carbonate",
+      "name": "Copper Carbonate",
+      "name_zh": "碳酸銅",
+      "composition": {
+        "CuO": 0.6435,
+        "LOI": 0.351
+      }
+    },
+    {
+      "id": "red_iron_oxide",
+      "name": "Red Iron Oxide",
+      "name_zh": "氧化鐵紅",
+      "composition": {
+        "Fe2O3": 1.0
+      }
+    }
+  ]
+}
