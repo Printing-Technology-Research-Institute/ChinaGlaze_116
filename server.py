@@ -1,4 +1,4 @@
-"""石紋對樣的本機介面與搜尋 API。"""
+"""自然連紋搜圖的本機介面與搜尋 API。"""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from engine import DATA_DIR, engine
 from generate import generate_images
 from outpaint import GENERATED_DIR, ComfyError, expand_image, test_connection
 from similar import generate_similar
+from upscale import list_models, upscale_image
 
 ROOT = Path(__file__).resolve().parent
 STATIC_DIR = ROOT / "static"
@@ -34,7 +35,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="石紋對樣", lifespan=lifespan)
+app = FastAPI(title="自然連紋搜圖", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
@@ -233,6 +234,37 @@ def similar(
         "width": result["width"],
         "height": result["height"],
     }
+
+
+@app.get("/api/upscale/models")
+def upscale_models(base_url: str) -> dict:
+    """回傳這台 ComfyUI 看得到的放大模型。"""
+    try:
+        models = list_models(base_url)
+    except ComfyError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    return {"models": models}
+
+
+@app.post("/api/upscale")
+def upscale(
+    file: UploadFile = File(...),
+    base_url: str = Form(...),
+    model_name: str = Form(...),
+) -> dict:
+    """用選定的放大模型把圖片做超解析度放大。"""
+    raw = file.file.read()
+    if not raw:
+        raise HTTPException(status_code=400, detail="沒有讀到圖片")
+    if len(raw) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=400, detail="圖片超過 20 MB")
+    try:
+        result = upscale_image(base_url, raw, file.filename or "stone.png", model_name)
+    except ComfyError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001 — 壞檔要回給介面
+        raise HTTPException(status_code=400, detail="這張圖無法放大") from exc
+    return {"images": result["images"], "model": result["model"]}
 
 
 @app.get("/generated/{name}")

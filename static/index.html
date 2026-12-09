@@ -3,33 +3,36 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>石紋對樣</title>
+    <title>自然連紋搜圖</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/static/app.css?v=29" />
+    <link rel="stylesheet" href="/static/app.css?v=36" />
   </head>
   <body>
     <div class="wrap">
       <header class="mast">
         <div class="mast-row">
-          <h1>石紋對樣</h1>
+          <h1>自然連紋搜圖</h1>
           <button id="open-settings" type="button">設定</button>
         </div>
-        <p class="lede">上傳表面，比對前三種，點名次看配方。</p>
-        <ul class="catalog" id="catalog" aria-label="樣本庫"></ul>
       </header>
       <div class="tabs" role="tablist">
         <button id="tab-match" type="button" role="tab" aria-selected="true" aria-controls="page-match">對樣</button>
         <button id="tab-expand" type="button" role="tab" aria-selected="false" aria-controls="page-expand">擴圖</button>
         <button id="tab-generate" type="button" role="tab" aria-selected="false" aria-controls="page-generate">生成石紋</button>
         <button id="tab-similar" type="button" role="tab" aria-selected="false" aria-controls="page-similar">相似圖紋生成</button>
+        <button id="tab-upscale" type="button" role="tab" aria-selected="false" aria-controls="page-upscale">超解析度放大</button>
       </div>
 
       <main class="layout" id="page-match">
+        <div class="match-intro">
+          <p class="lede">上傳表面，比對前三種，點名次看配方。</p>
+          <ul class="catalog" id="catalog" aria-label="樣本庫"></ul>
+        </div>
         <section class="panel upload-panel" aria-labelledby="upload-title">
           <div class="panel-head">
             <h2 id="upload-title">這塊表面</h2>
@@ -206,6 +209,39 @@
         </section>
       </main>
 
+      <main class="layout" id="page-upscale" hidden>
+        <section class="panel upload-panel" aria-labelledby="upscale-title">
+          <div class="panel-head">
+            <h2 id="upscale-title">原圖</h2>
+            <p>用超解析度模型放大，倍率跟著模型。</p>
+          </div>
+          <form id="upscale-form">
+            <label class="drop" id="upscale-drop">
+              <input id="upscale-file" type="file" accept="image/jpeg,image/png,image/webp,image/bmp" />
+              <span class="drop-empty" id="upscale-empty">
+                <strong>拖入或點選石紋</strong>
+              </span>
+              <img id="upscale-preview" alt="要放大的石紋" hidden />
+            </label>
+            <p id="upscale-pixels" class="pixels" hidden></p>
+            <fieldset class="choice-group">
+              <legend>放大模型</legend>
+              <div class="choice-row" id="upscale-models"></div>
+            </fieldset>
+            <button class="primary" id="upscale-submit" type="submit">開始放大</button>
+            <p class="status" id="upscale-status" role="status"></p>
+          </form>
+        </section>
+        <section class="panel ranks" aria-labelledby="upscale-result-title">
+          <div class="panel-head">
+            <h2 id="upscale-result-title">放大結果</h2>
+            <p id="upscale-result-meta"></p>
+            <a id="upscale-download" download="放大結果.png" hidden>下載</a>
+          </div>
+          <ol id="upscale-results" class="expand-results"></ol>
+        </section>
+      </main>
+
       <p class="method">相似度取該石種最接近的一張樣本。</p>
     </div>
     <dialog id="recipe-dialog" class="recipe-dialog" aria-labelledby="recipe-title">
@@ -233,6 +269,6 @@
       </div>
       <p id="comfy-status" class="status" role="status"></p>
     </dialog>
-    <script src="/static/app.js?v=29"></script>
+    <script src="/static/app.js?v=36"></script>
   </body>
 </html>

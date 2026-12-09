@@ -1,5 +1,5 @@
 /**
- * 石紋對樣介面：選圖、上傳、把前三名畫成樣本卡。
+ * 自然連紋搜圖介面：選圖、上傳、把前三名畫成樣本卡。
  */
 
 const form = document.querySelector("#search-form");
@@ -161,6 +161,177 @@ function showPixels(image, line) {
     return;
   }
   image.addEventListener("load", write, { once: true });
+}
+
+/**
+ * @param {Uint8Array} bytes
+ * @param {number} start
+ * @param {number} length
+ * @returns {string}
+ */
+function ascii(bytes, start, length) {
+  let text = "";
+  for (let index = 0; index < length; index += 1) {
+    text += String.fromCharCode(bytes[start + index]);
+  }
+  return text;
+}
+
+/**
+ * 讀 TIFF / EXIF 的水平解析度，單位換成 DPI。
+ * @param {Uint8Array} tiff
+ * @returns {number|null}
+ */
+function tiffDpi(tiff) {
+  if (tiff.length < 16) return null;
+  const little = tiff[0] === 0x49 && tiff[1] === 0x49;
+  const big = tiff[0] === 0x4d && tiff[1] === 0x4d;
+  if (!little && !big) return null;
+  const view = new DataView(tiff.buffer, tiff.byteOffset, tiff.byteLength);
+  const u16 = (offset) => view.getUint16(offset, little);
+  const u32 = (offset) => view.getUint32(offset, little);
+  if (u16(2) !== 42) return null;
+  const ifd = u32(4);
+  if (ifd + 2 > tiff.length) return null;
+  const count = u16(ifd);
+  let xres = 0;
+  let unit = 2;
+  for (let index = 0; index < count; index += 1) {
+    const entry = ifd + 2 + index * 12;
+    if (entry + 12 > tiff.length) break;
+    const tag = u16(entry);
+    const kind = u16(entry + 2);
+    const value = u32(entry + 8);
+    if (tag === 0x0128 && kind === 3) unit = value & 0xffff;
+    if (tag === 0x011a && kind === 5 && value + 8 <= tiff.length) {
+      const numer = u32(value);
+      const denom = u32(value + 4) || 1;
+      xres = numer / denom;
+    }
+  }
+  if (!xres) return null;
+  if (unit === 3) xres *= 2.54;
+  else if (unit !== 2) return null;
+  const dpi = Math.round(xres);
+  return dpi > 0 ? dpi : null;
+}
+
+/**
+ * @param {Uint8Array} bytes
+ * @returns {number|null}
+ */
+function pngDpi(bytes) {
+  if (bytes.length < 24 || ascii(bytes, 0, 4) !== "\x89PNG") return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let offset = 8;
+  while (offset + 12 <= bytes.length) {
+    const length = view.getUint32(offset);
+    const kind = ascii(bytes, offset + 4, 4);
+    if (kind === "pHYs" && length >= 9 && offset + 17 <= bytes.length) {
+      const ppm = view.getUint32(offset + 8);
+      if (bytes[offset + 16] !== 1 || !ppm) return null;
+      const dpi = Math.round(ppm * 0.0254);
+      return dpi > 0 ? dpi : null;
+    }
+    if (kind === "IDAT" || kind === "IEND") break;
+    offset += 12 + length;
+  }
+  return null;
+}
+
+/**
+ * @param {Uint8Array} data
+ * @returns {number|null}
+ */
+function jfifDpi(data) {
+  if (data.length < 12 || ascii(data, 0, 5) !== "JFIF\0") return null;
+  const units = data[7];
+  const density = (data[8] << 8) | data[9];
+  if (!density) return null;
+  if (units === 1) return density;
+  if (units === 2) return Math.round(density * 2.54);
+  return null;
+}
+
+/**
+ * @param {Uint8Array} bytes
+ * @returns {number|null}
+ */
+function jpegDpi(bytes) {
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+  let offset = 2;
+  let jfif = null;
+  let exif = null;
+  while (offset + 4 < bytes.length) {
+    if (bytes[offset] !== 0xff) break;
+    const marker = bytes[offset + 1];
+    if (marker === 0xd8 || marker === 0xd9 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+      offset += 2;
+      continue;
+    }
+    const size = (bytes[offset + 2] << 8) | bytes[offset + 3];
+    if (size < 2 || offset + 2 + size > bytes.length) break;
+    const data = bytes.subarray(offset + 4, offset + 2 + size);
+    if (marker === 0xe0 && jfif === null) jfif = jfifDpi(data);
+    if (marker === 0xe1 && exif === null && ascii(data, 0, 6) === "Exif\0\0") {
+      exif = tiffDpi(data.subarray(6));
+    }
+    if (marker === 0xda) break;
+    offset += 2 + size;
+  }
+  return exif || jfif;
+}
+
+/**
+ * @param {Uint8Array} bytes
+ * @returns {number|null}
+ */
+function webpDpi(bytes) {
+  if (ascii(bytes, 0, 4) !== "RIFF" || ascii(bytes, 8, 4) !== "WEBP") return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let offset = 12;
+  while (offset + 8 <= bytes.length) {
+    const kind = ascii(bytes, offset, 4);
+    const size = view.getUint32(offset + 4, true);
+    const start = offset + 8;
+    if (kind === "EXIF" && start + size <= bytes.length) return tiffDpi(bytes.subarray(start, start + size));
+    offset = start + size + (size % 2);
+  }
+  return null;
+}
+
+/**
+ * @param {Uint8Array} bytes
+ * @returns {number|null}
+ */
+function bmpDpi(bytes) {
+  if (bytes.length < 42 || ascii(bytes, 0, 2) !== "BM") return null;
+  const ppm = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getInt32(38, true);
+  if (ppm <= 0) return null;
+  const dpi = Math.round(ppm * 0.0254);
+  return dpi > 0 ? dpi : null;
+}
+
+/**
+ * 讀 PNG、JPEG、WebP、BMP 裡記錄的水平 DPI。沒有這段資訊就回傳 null。
+ * @param {Blob} blob
+ * @returns {Promise<number|null>}
+ */
+async function readDpi(blob) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  return pngDpi(bytes) || jpegDpi(bytes) || webpDpi(bytes) || bmpDpi(bytes);
+}
+
+/**
+ * 寬高，以及檔案裡的 DPI。沒寫就標未記錄，不把 72 當成預設。
+ * @param {number} width
+ * @param {number} height
+ * @param {number|null} dpi
+ * @returns {string}
+ */
+function formatPixelsDpi(width, height, dpi) {
+  const density = dpi ? `${dpi} DPI` : "未記錄 DPI";
+  return `${width} × ${height} px · ${density}`;
 }
 
 /**
@@ -629,7 +800,7 @@ function setStatus(message, isError) {
 }
 
 /**
- * 對樣、擴圖、生成石紋、相似圖紋四個分頁切換。
+ * 對樣、擴圖、生成石紋、相似圖紋、超解析度放大五個分頁切換。
  */
 function bindTabs() {
   const pages = [
@@ -637,6 +808,7 @@ function bindTabs() {
     { tab: document.querySelector("#tab-expand"), page: document.querySelector("#page-expand") },
     { tab: document.querySelector("#tab-generate"), page: document.querySelector("#page-generate") },
     { tab: document.querySelector("#tab-similar"), page: document.querySelector("#page-similar") },
+    { tab: document.querySelector("#tab-upscale"), page: document.querySelector("#page-upscale") },
   ];
   pages.forEach((entry, index) => {
     entry.tab.addEventListener("click", () => showPage(index));
@@ -651,6 +823,7 @@ function bindTabs() {
       entry.tab.setAttribute("aria-selected", String(active));
       entry.page.hidden = !active;
     });
+    if (selected === 4) loadUpscaleModels();
   }
 }
 
@@ -670,6 +843,8 @@ function bindSettings() {
     }
     localStorage.setItem(COMFY_KEY, url);
     setComfyStatus("已儲存。", false);
+    upscaleModelsLoaded = false;
+    loadUpscaleModels();
   });
   document.querySelector("#comfy-test").addEventListener("click", async () => {
     setComfyStatus("正在測試連線…", false);
@@ -1428,3 +1603,258 @@ function syncSimilarImageToggle() {
 }
 
 bindSimilar();
+
+/** @type {{model: string}} */
+const upscaleState = {
+  model: "",
+};
+
+/** @type {string | null} */
+let upscalePreviewUrl = null;
+
+/** 已經向這台 ComfyUI 問過模型清單。 */
+let upscaleModelsLoaded = false;
+
+/** 沒有連上 ComfyUI 時顯示這句。 */
+const UPSCALE_API_HINT = "讀不到放大模型。請到右上角設定，連線 ComfyUI 的 API。";
+
+/**
+ * 檔名換成畫面上的短名稱。
+ * @param {string} filename
+ * @returns {string}
+ */
+function upscaleModelLabel(filename) {
+  const known = {
+    "4x-UltraSharp.pth": "4x UltraSharp",
+    "4xUltrasharp_4xUltrasharpV10.pt": "4x UltraSharp",
+    "RealESRGAN_x4plus.pth": "RealESRGAN x4",
+    "RealESRGAN_x4plus_anime_6B.pth": "RealESRGAN 動漫 x4",
+    "SwinIR_4x.pth": "SwinIR 4x",
+  };
+  if (known[filename]) return known[filename];
+  return filename.replace(/\.(pth|pt|safetensors|onnx)$/i, "");
+}
+
+/**
+ * @param {string} message
+ * @param {boolean} isError
+ */
+function setUpscaleStatus(message, isError) {
+  const line = document.querySelector("#upscale-status");
+  line.textContent = message;
+  line.classList.toggle("is-error", isError);
+}
+
+/**
+ * 向 ComfyUI 要放大模型，畫成可選按鈕。
+ * @returns {Promise<void>}
+ */
+async function loadUpscaleModels() {
+  const baseUrl = localStorage.getItem(COMFY_KEY) || "";
+  const row = document.querySelector("#upscale-models");
+  if (!baseUrl) {
+    row.replaceChildren();
+    upscaleState.model = "";
+    upscaleModelsLoaded = false;
+    setUpscaleStatus(UPSCALE_API_HINT, true);
+    return;
+  }
+  if (upscaleModelsLoaded && row.children.length) return;
+  try {
+    const response = await fetch(`/api/upscale/models?base_url=${encodeURIComponent(baseUrl)}`);
+    const payload = await response.json();
+    if (!response.ok) {
+      row.replaceChildren();
+      upscaleState.model = "";
+      upscaleModelsLoaded = false;
+      setUpscaleStatus(UPSCALE_API_HINT, true);
+      return;
+    }
+    const models = Array.isArray(payload.models) ? payload.models : [];
+    row.replaceChildren();
+    if (!models.length) {
+      upscaleState.model = "";
+      upscaleModelsLoaded = false;
+      setUpscaleStatus(UPSCALE_API_HINT, true);
+      return;
+    }
+    const preferred = models.includes("4x-UltraSharp.pth") ? "4x-UltraSharp.pth" : models[0];
+    upscaleState.model = preferred;
+    models.forEach((name) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "choice";
+      button.dataset.value = name;
+      button.textContent = upscaleModelLabel(name);
+      button.setAttribute("aria-pressed", name === preferred ? "true" : "false");
+      row.append(button);
+    });
+    upscaleModelsLoaded = true;
+    setUpscaleStatus("", false);
+  } catch (_error) {
+    setUpscaleStatus("連不到對樣服務。請確認程式還在執行。", true);
+  }
+}
+
+/**
+ * 超解析度放大：上傳原圖，用選定模型放大。
+ */
+function bindUpscale() {
+  const form = document.querySelector("#upscale-form");
+  const fileInput = document.querySelector("#upscale-file");
+  const drop = document.querySelector("#upscale-drop");
+  const empty = document.querySelector("#upscale-empty");
+  const preview = document.querySelector("#upscale-preview");
+  const previewPixels = document.querySelector("#upscale-pixels");
+  const submit = document.querySelector("#upscale-submit");
+  const results = document.querySelector("#upscale-results");
+  const resultMeta = document.querySelector("#upscale-result-meta");
+  const download = document.querySelector("#upscale-download");
+  const models = document.querySelector("#upscale-models");
+  let previewTicket = 0;
+
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (file) showUpscaleFile(file);
+  });
+  drop.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    drop.classList.add("is-hot");
+  });
+  drop.addEventListener("dragleave", () => drop.classList.remove("is-hot"));
+  drop.addEventListener("drop", (event) => {
+    event.preventDefault();
+    drop.classList.remove("is-hot");
+    const file = event.dataTransfer && event.dataTransfer.files[0];
+    if (!file) return;
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    fileInput.files = transfer.files;
+    showUpscaleFile(file);
+  });
+  models.addEventListener("click", (event) => {
+    const button = event.target.closest(".choice");
+    if (!button || !models.contains(button)) return;
+    models.querySelectorAll(".choice").forEach((item) => item.setAttribute("aria-pressed", "false"));
+    button.setAttribute("aria-pressed", "true");
+    upscaleState.model = button.dataset.value || "";
+  });
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    await runUpscale();
+  });
+
+  /**
+   * @param {File} file
+   */
+  function showUpscaleFile(file) {
+    if (!file.type.startsWith("image/")) {
+      setUpscaleStatus("請選擇圖片檔。", true);
+      return;
+    }
+    if (upscalePreviewUrl) URL.revokeObjectURL(upscalePreviewUrl);
+    upscalePreviewUrl = URL.createObjectURL(file);
+    const ticket = previewTicket + 1;
+    previewTicket = ticket;
+    const reveal = () => {
+      preview.hidden = false;
+      empty.hidden = true;
+      readDpi(file).then((dpi) => {
+        if (previewTicket !== ticket || !preview.naturalWidth) return;
+        previewPixels.textContent = formatPixelsDpi(preview.naturalWidth, preview.naturalHeight, dpi);
+        previewPixels.hidden = false;
+      });
+    };
+    preview.onload = reveal;
+    preview.src = upscalePreviewUrl;
+    if (preview.complete && preview.naturalWidth) reveal();
+    setUpscaleStatus("", false);
+  }
+
+  /**
+   * 清掉上一張放大結果和下載連結。
+   */
+  function clearUpscaleResult() {
+    results.replaceChildren();
+    resultMeta.textContent = "";
+    download.hidden = true;
+    download.removeAttribute("href");
+  }
+
+  /**
+   * 顯示放大圖、它的像素與 DPI，並打開下載。
+   * @param {string} url
+   */
+  function showUpscaleResult(url) {
+    results.replaceChildren();
+    const item = document.createElement("li");
+    const figure = document.createElement("figure");
+    const image = document.createElement("img");
+    image.alt = "放大結果";
+    const label = () => {
+      fetch(url)
+        .then((response) => (response.ok ? response.blob() : Promise.reject()))
+        .then((blob) => readDpi(blob))
+        .then((dpi) => {
+          resultMeta.textContent = formatPixelsDpi(image.naturalWidth, image.naturalHeight, dpi);
+        })
+        .catch(() => {
+          resultMeta.textContent = formatPixelsDpi(image.naturalWidth, image.naturalHeight, null);
+        });
+    };
+    image.addEventListener("load", label, { once: true });
+    image.src = url;
+    figure.append(image);
+    item.append(figure);
+    results.append(item);
+    download.href = url;
+    download.download = "放大結果.png";
+    download.hidden = false;
+    if (image.complete && image.naturalWidth) label();
+  }
+
+  /**
+   * 把原圖和選定模型送到 ComfyUI。
+   * @returns {Promise<void>}
+   */
+  async function runUpscale() {
+    const file = fileInput.files && fileInput.files[0];
+    const baseUrl = localStorage.getItem(COMFY_KEY) || "";
+    if (!baseUrl) {
+      setUpscaleStatus("先到右上角設定，輸入 API 並儲存。", true);
+      return;
+    }
+    if (!file) {
+      setUpscaleStatus("先選一張石紋。", true);
+      return;
+    }
+    if (!upscaleState.model) {
+      setUpscaleStatus("先選一個放大模型。", true);
+      return;
+    }
+    submit.disabled = true;
+    clearUpscaleResult();
+    setUpscaleStatus(`正在用 ${upscaleModelLabel(upscaleState.model)} 放大…`, false);
+    const body = new FormData();
+    body.append("file", file);
+    body.append("base_url", baseUrl);
+    body.append("model_name", upscaleState.model);
+    try {
+      const response = await fetch("/api/upscale", { method: "POST", body });
+      const payload = await response.json();
+      if (!response.ok) {
+        setUpscaleStatus(payload.detail || "放大沒有完成。", true);
+        submit.disabled = false;
+        return;
+      }
+      const images = Array.isArray(payload.images) ? payload.images : [];
+      if (images[0]) showUpscaleResult(images[0]);
+      setUpscaleStatus("放大完成。", false);
+    } catch (_error) {
+      setUpscaleStatus("連不到對樣服務。請確認程式還在執行。", true);
+    }
+    submit.disabled = false;
+  }
+}
+
+bindUpscale();

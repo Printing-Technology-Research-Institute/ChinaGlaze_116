@@ -171,7 +171,8 @@ body {
 }
 
 .choice,
-#copy-prompt {
+#copy-prompt,
+#upscale-download {
   border: 1px solid var(--line);
   background: #fff;
   color: var(--ink);
@@ -179,6 +180,8 @@ body {
   font-size: 13px;
   padding: 5px 10px;
   cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .choice[aria-pressed="true"] {
@@ -194,7 +197,8 @@ body {
 }
 
 .choice:focus-visible,
-#copy-prompt:focus-visible {
+#copy-prompt:focus-visible,
+#upscale-download:focus-visible {
   outline: 2px solid var(--vein);
   outline-offset: 2px;
 }
@@ -333,6 +337,14 @@ h1 {
   overflow: hidden;
 }
 
+#page-match {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.match-intro {
+  grid-column: 1 / -1;
+}
+
 .panel {
   min-height: 0;
   overflow: auto;
@@ -450,6 +462,54 @@ h1 {
 #similar-drop:has(img:not([hidden])) {
   display: block;
   height: auto;
+}
+
+#page-upscale .panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#upscale-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#upscale-drop,
+#upscale-drop:has(img:not([hidden])) {
+  display: grid;
+  flex: none;
+  height: 168px;
+}
+
+#upscale-drop img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#page-upscale .expand-results {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#page-upscale .expand-results li,
+#page-upscale .expand-results figure {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+}
+
+#page-upscale .expand-results img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 #expand-drop:has(#expand-pad-frame:not([hidden])) {
@@ -955,6 +1015,10 @@ h1 {
     flex: none;
     grid-template-columns: 1fr;
     overflow: visible;
+  }
+
+  #page-match {
+    grid-template-rows: none;
   }
 
   .panel {
